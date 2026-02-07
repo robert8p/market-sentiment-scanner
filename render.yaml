@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: market-sentiment-scanner
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -k uvicorn.workers.UvicornWorker main:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    autoDeploy: true
+    envVars:
+      - key: TWELVEDATA_API_KEY
+        sync: false
+      - key: ALPHAVANTAGE_API_KEY
+        sync: false
+      - key: PRICE_REFRESH_SECONDS
+        value: "300"
+      - key: PRICE_REQUEST_SPACING_SECONDS
+        value: "8"
+      - key: NEWS_REFRESH_SECONDS
+        value: "1800"
+      - key: NEWS_REQUESTS_PER_CYCLE
+        value: "2"

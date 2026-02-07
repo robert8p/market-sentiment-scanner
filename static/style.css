@@ -1,0 +1,41 @@
+:root { --bg:#0b1020; --panel:#121a33; --text:#e6e9f2; --muted:#98a2b3; --border:#243052; }
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--text)}
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+.header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:14px}
+h1{margin:0;font-size:22px}
+.sub{color:var(--muted);font-size:13px;margin-top:6px}
+.pillbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.pill{display:inline-block;padding:7px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--border);font-size:12px;color:var(--text);text-decoration:none}
+.pill.ok{border-color:rgba(20,184,166,.6);color:#bff7f0}
+.pill.warn{border-color:rgba(245,158,11,.6);color:#ffe6b3}
+.pill.bad{border-color:rgba(239,68,68,.6);color:#ffd1d1}
+.pill.link:hover{filter:brightness(1.08)}
+.errors{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);padding:10px 12px;border-radius:14px;margin:12px 0}
+.errors summary{cursor:pointer;color:#ffd1d1}
+.errors ul{margin:10px 0 0 18px;color:#ffd1d1}
+.tablewrap{background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:1000px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{position:sticky;top:0;background:rgba(18,26,51,.98);text-align:left;color:#d7dbeb;font-weight:600}
+tr:hover td{background:rgba(255,255,255,.03)}
+.rowbad td{opacity:.72}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.tag{padding:4px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px;text-transform:uppercase;letter-spacing:.02em}
+.tag.bull{border-color:rgba(20,184,166,.6);color:#bff7f0}
+.tag.bear{border-color:rgba(239,68,68,.6);color:#ffd1d1}
+.tag.neutral{border-color:rgba(245,158,11,.6);color:#ffe6b3}
+.footer{margin-top:12px;color:var(--muted);font-size:12px}
+
+.warmup{
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  background: rgba(255, 193, 7, 0.07);
+  color: rgba(255,255,255,0.92);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}

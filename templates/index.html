@@ -1,0 +1,104 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>{{ app_name }} — {{ version }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>{{ app_name }}</h1>
+        <div class="sub">Version {{ version }} • Prices: Twelve Data (no Yahoo) • Crypto: Coinbase public candles • News: Alpha Vantage (optional)</div>
+      </div>
+      <div class="pillbox">
+        <span class="pill {% if has_twelvedata %}ok{% else %}bad{% endif %}">TWELVEDATA_API_KEY {% if has_twelvedata %}set{% else %}missing{% endif %}</span>
+        <span class="pill {% if has_alphavantage %}ok{% else %}warn{% endif %}">ALPHAVANTAGE_API_KEY {% if has_alphavantage %}set{% else %}optional{% endif %}</span>
+        <a class="pill link" href="/api/summary" target="_blank">JSON</a>
+        <a class="pill link" href="/health" target="_blank">Health</a>
+      </div>
+    </header>
+
+    {% if warmup %}
+      {% set p = engine.get('price', {}) %}
+      {% set hb = p.get('last_heartbeat') %}
+      {% set hb_ago = (now - hb)|int if hb else None %}
+      <div class="warmup">
+        <strong>Warming up.</strong> First data fetch is running in the background.
+        {% if hb_ago is not none %}<span class="mono">heartbeat {{ hb_ago }}s ago</span>{% endif %}
+        {% if p.get('current_symbol') %}<span class="mono">fetching {{ p.get('current_symbol') }}</span>{% endif %}
+        {% if p.get('last_error') %}<span class="mono">last error: {{ p.get('last_error') }}</span>{% endif %}
+      </div>
+    {% endif %}
+
+
+    {% if errors and errors|length > 0 %}
+      <div class="errors">
+        <details>
+          <summary>Some symbols failed to load (kept working; next refresh will retry). Show errors</summary>
+          <ul>
+            {% for e in errors %}
+              <li>{{ e }}</li>
+            {% endfor %}
+          </ul>
+        </details>
+      </div>
+    {% endif %}
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Subgroup</th>
+            <th>Symbol</th>
+            <th>Name</th>
+            <th>Sentiment</th>
+            <th>Score</th>
+            <th>Pred (240m)</th>
+            <th>Pred Sentiment</th>
+            <th>Conf</th>
+            <th>Updated</th>
+            <th>Provider</th>
+            <th>News</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            {% set ok = r.get('ok') %}
+            {% set label = r.get('label') %}
+            {% set score = r.get('score') %}
+            {% set pdir = r.get('pred_240m_dir') %}
+            {% set pret = r.get('pred_240m_return') %}
+            {% set plabel = r.get('pred_label') %}
+            {% set conf = r.get('confidence') %}
+            {% set updated = r.get('updated_ago_s') %}
+            {% set provider = r.get('provider') %}
+            {% set news = r.get('news_sentiment') %}
+            <tr class="{% if ok is not none and not ok %}rowbad{% endif %}">
+              <td>{{ r.get('group', '—') }}</td>
+              <td>{{ r.get('subgroup', '—') }}</td>
+              <td class="mono">{{ r.get('symbol', '—') }}</td>
+              <td>{{ r.get('name', '—') }}</td>
+              <td><span class="tag {{ label if label else 'neutral' }}">{{ label if label else '—' }}</span></td>
+              <td class="mono">{% if score is not none %}{{ '%.3f'|format(score) }}{% else %}—{% endif %}</td>
+              <td class="mono">{% if pdir %}{{ pdir }} {% if pret is not none %}({{ '%.2f'|format(pret*100) }}%){% endif %}{% else %}—{% endif %}</td>
+              <td><span class="tag {{ plabel if plabel else 'neutral' }}">{{ plabel if plabel else '—' }}</span></td>
+              <td class="mono">{% if conf is not none %}{{ '%.2f'|format(conf) }}{% else %}—{% endif %}</td>
+              <td class="mono">{% if updated is not none %}{{ updated }}s ago{% else %}—{% endif %}</td>
+              <td class="mono">{{ provider if provider else '—' }}</td>
+              <td class="mono">{% if news is not none %}{{ '%.2f'|format(news) }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="footer">
+      Tip: to reduce API load, increase <span class="mono">PRICE_REFRESH_SECONDS</span> or <span class="mono">PRICE_REQUEST_SPACING_SECONDS</span> in Render env vars.
+    </footer>
+  </div>
+</body>
+</html>
